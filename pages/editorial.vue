@@ -22,6 +22,7 @@ type EditorialViewState =
 
 const editorial = useEditorial();
 const teamUsers = useTeamUsers();
+const socialSettings = useSocialSettings();
 const toast = useToast();
 
 const search = ref<string>('');
@@ -81,6 +82,7 @@ const {
       limit: 100,
     }),
     teamUsers.fetchUsers(),
+    socialSettings.fetchSocialSettings(),
   ]);
 
   return {

@@ -27,6 +27,7 @@ export type Database = {
           rush_link: string | null
           script_notes: string | null
           status: string
+          target_platforms: string[]
           title: string
           updated_at: string
         }
@@ -43,6 +44,7 @@ export type Database = {
           rush_link?: string | null
           script_notes?: string | null
           status?: string
+          target_platforms?: string[]
           title: string
           updated_at?: string
         }
@@ -58,6 +60,7 @@ export type Database = {
           rush_link?: string | null
           script_notes?: string | null
           status?: string
+          target_platforms?: string[]
           title?: string
           updated_at?: string
         }

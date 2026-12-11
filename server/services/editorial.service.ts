@@ -71,6 +71,7 @@ export function createEditorialService(deps: EditorialServiceDeps) {
         format: input.format,
         status: input.status,
         priority: input.priority,
+        targetPlatforms: input.targetPlatforms,
         hook: input.hook ?? null,
         scriptNotes: input.scriptNotes ?? null,
         rushLink: input.rushLink ?? null,
@@ -112,6 +113,9 @@ export function createEditorialService(deps: EditorialServiceDeps) {
       }
       if (input.priority !== undefined) {
         patch.priority = input.priority;
+      }
+      if (input.targetPlatforms !== undefined) {
+        patch.targetPlatforms = input.targetPlatforms;
       }
       if (input.hook !== undefined) {
         patch.hook = input.hook;

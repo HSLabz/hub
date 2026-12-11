@@ -827,6 +827,14 @@ export class InMemorySupabaseStore {
         );
         const priority = typeof raw['priority'] === 'string' ? raw['priority'] : 'MEDIUM';
         checkAllowed(priority, ['LOW', 'MEDIUM', 'HIGH'], 'content_items_priority_check');
+        const rawTargetPlatforms = Array.isArray(raw['target_platforms'])
+          ? raw['target_platforms']
+          : [];
+        const targetPlatforms = rawTargetPlatforms.map((value) => {
+          const str = typeof value === 'string' ? value : '';
+          checkAllowed(str, ['INSTAGRAM', 'TIKTOK', 'YOUTUBE'], 'content_items_target_platforms_check');
+          return str;
+        });
         const assigneeId = optionalUuid(raw['assignee_id'], 'content_items.assignee_id');
         if (assigneeId && !targetTables.profiles.some((p) => p.id === assigneeId)) {
           throw createPgError('23503', 'content_items_assignee_id_fkey');
@@ -844,6 +852,7 @@ export class InMemorySupabaseStore {
           format,
           status,
           priority,
+          target_platforms: targetPlatforms,
           hook: optionalString(raw['hook']),
           script_notes: optionalString(raw['script_notes']),
           rush_link: optionalString(raw['rush_link']),

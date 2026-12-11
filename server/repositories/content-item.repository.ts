@@ -1,5 +1,6 @@
 import { PUBLICATION_PLATFORMS, PUBLICATION_SLOT_STATUSES } from '#shared/types/calendar';
 import type { Database } from '#shared/types/database';
+import { METRIC_PLATFORMS, type MetricPlatform } from '#shared/types/goals';
 import {
   CONTENT_FORMATS,
   CONTENT_PILLARS,
@@ -36,6 +37,7 @@ export interface NewContentItemRecord {
   format: ContentFormat;
   status: ContentStatus;
   priority: ContentPriority;
+  targetPlatforms: MetricPlatform[];
   hook: string | null;
   scriptNotes: string | null;
   rushLink: string | null;
@@ -111,6 +113,9 @@ async function hydrateContentItems(
     format: toDomainEnum(row.format, CONTENT_FORMATS, 'content_items.format'),
     status: toDomainEnum(row.status, CONTENT_STATUSES, 'content_items.status'),
     priority: toDomainEnum(row.priority, CONTENT_PRIORITIES, 'content_items.priority'),
+    targetPlatforms: (row.target_platforms ?? []).map((platform) =>
+      toDomainEnum(platform, METRIC_PLATFORMS, 'content_items.target_platforms'),
+    ),
     hook: row.hook,
     scriptNotes: row.script_notes,
     rushLink: row.rush_link,
@@ -350,6 +355,7 @@ export function createContentItemRepository(supabase: AppSupabaseClient): Conten
           format: input.format,
           status: input.status,
           priority: input.priority,
+          target_platforms: input.targetPlatforms,
           hook: input.hook,
           script_notes: input.scriptNotes,
           rush_link: input.rushLink,
@@ -380,6 +386,7 @@ export function createContentItemRepository(supabase: AppSupabaseClient): Conten
       if (patch.format !== undefined) updatePayload.format = patch.format;
       if (patch.status !== undefined) updatePayload.status = patch.status;
       if (patch.priority !== undefined) updatePayload.priority = patch.priority;
+      if (patch.targetPlatforms !== undefined) updatePayload.target_platforms = patch.targetPlatforms;
       if (patch.hook !== undefined) updatePayload.hook = patch.hook;
       if (patch.scriptNotes !== undefined) updatePayload.script_notes = patch.scriptNotes;
       if (patch.rushLink !== undefined) updatePayload.rush_link = patch.rushLink;

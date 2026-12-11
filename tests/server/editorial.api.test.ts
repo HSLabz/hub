@@ -480,4 +480,37 @@ describe('API v1 /api/v1/content-items (Pipeline Vidéos)', () => {
     });
     expect(deleteAgainRes.status).toBe(404);
   });
+
+  it('persiste et déduplique les réseaux cibles (targetPlatforms : Insta + TikTok) en création et mise à jour', async () => {
+    const createRes = await apiRequest('/api/v1/content-items', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        cookie: authCookie,
+      },
+      body: JSON.stringify({
+        title: 'Reel + TikTok 4x200m',
+        targetPlatforms: ['INSTAGRAM', 'TIKTOK', 'INSTAGRAM'],
+      }),
+    });
+
+    expect(createRes.status).toBe(201);
+    const created = ((await createRes.json()) as ApiResponse<ContentItem>).data;
+    expect(created.targetPlatforms).toEqual(['INSTAGRAM', 'TIKTOK']);
+
+    const patchRes = await apiRequest(`/api/v1/content-items/${created.id}`, {
+      method: 'PATCH',
+      headers: {
+        'content-type': 'application/json',
+        cookie: authCookie,
+      },
+      body: JSON.stringify({
+        targetPlatforms: ['TIKTOK'],
+      }),
+    });
+
+    expect(patchRes.status).toBe(200);
+    const patched = ((await patchRes.json()) as ApiResponse<ContentItem>).data;
+    expect(patched.targetPlatforms).toEqual(['TIKTOK']);
+  });
 });

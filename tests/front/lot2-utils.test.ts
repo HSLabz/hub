@@ -69,6 +69,7 @@ function makeContentItem(overrides: Partial<ContentItem> = {}): ContentItem {
     format: 'SHORT',
     status: 'IDEA',
     priority: 'MEDIUM',
+    targetPlatforms: [],
     hook: null,
     scriptNotes: null,
     rushLink: null,

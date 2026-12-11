@@ -16,6 +16,7 @@ import {
   getContentPriorityMeta,
   getContentStatusMeta,
 } from '~/utils/editorial';
+import { getMetricPlatformMeta } from '~/utils/goals';
 
 interface Props {
   item: ContentItem;
@@ -34,6 +35,8 @@ interface Emits {
 }
 
 const emit = defineEmits<Emits>();
+
+const { getPlatformColor } = useSocialSettings();
 
 const pillarMeta = computed(() => getContentPillarMeta(props.item.pillar));
 const formatMeta = computed(() => getContentFormatMeta(props.item.format));
@@ -95,6 +98,16 @@ function moveToAdjacent(targetStatus: ContentStatus | null): void {
           size="sm"
         >
           <span class="truncate">{{ priorityMeta.label }}</span>
+        </AppBadge>
+        <AppBadge
+          v-for="platform in item.targetPlatforms"
+          :key="platform"
+          :variant="getMetricPlatformMeta(platform).badgeVariant"
+          :dot-color="getPlatformColor(platform)"
+          size="sm"
+          dot
+        >
+          <span class="truncate">{{ getMetricPlatformMeta(platform).shortLabel }}</span>
         </AppBadge>
       </div>
 

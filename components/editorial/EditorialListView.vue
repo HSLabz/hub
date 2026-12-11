@@ -7,6 +7,7 @@ import {
   getContentPillarMeta,
   getContentPriorityMeta,
 } from '~/utils/editorial';
+import { getMetricPlatformMeta } from '~/utils/goals';
 
 interface Props {
   items: readonly ContentItem[];
@@ -21,6 +22,8 @@ interface Emits {
 }
 
 const emit = defineEmits<Emits>();
+
+const { getPlatformColor } = useSocialSettings();
 
 function isMoving(id: string): boolean {
   return props.movingIds.includes(id);
@@ -68,6 +71,18 @@ function handleStatusChange(item: ContentItem, event: Event): void {
               <p v-if="item.hook" class="text-xs text-text-muted truncate mt-0.5">
                 {{ item.hook }}
               </p>
+              <div v-if="item.targetPlatforms.length > 0" class="flex items-center gap-1 flex-wrap mt-1">
+                <AppBadge
+                  v-for="platform in item.targetPlatforms"
+                  :key="platform"
+                  :variant="getMetricPlatformMeta(platform).badgeVariant"
+                  :dot-color="getPlatformColor(platform)"
+                  size="sm"
+                  dot
+                >
+                  {{ getMetricPlatformMeta(platform).shortLabel }}
+                </AppBadge>
+              </div>
             </td>
 
             <td class="px-3 py-3 whitespace-nowrap">
@@ -171,6 +186,16 @@ function handleStatusChange(item: ContentItem, event: Event): void {
             </AppBadge>
             <AppBadge :variant="getContentPriorityMeta(item.priority).badgeVariant" size="sm">
               {{ getContentPriorityMeta(item.priority).label }}
+            </AppBadge>
+            <AppBadge
+              v-for="platform in item.targetPlatforms"
+              :key="platform"
+              :variant="getMetricPlatformMeta(platform).badgeVariant"
+              :dot-color="getPlatformColor(platform)"
+              size="sm"
+              dot
+            >
+              {{ getMetricPlatformMeta(platform).shortLabel }}
             </AppBadge>
           </div>
           <span v-if="item.assignee" class="inline-flex items-center gap-1.5 text-xs font-medium text-text-primary">

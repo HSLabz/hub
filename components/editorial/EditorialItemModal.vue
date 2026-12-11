@@ -2,6 +2,7 @@
 import {
   AlertCircle,
   Calendar,
+  Check,
   Clapperboard,
   ExternalLink,
   Trash2,
@@ -17,6 +18,7 @@ import {
   type ContentPriority,
   type ContentStatus,
 } from '#shared/types/editorial';
+import type { MetricPlatform } from '#shared/types/goals';
 import { ApiClientError, normalizeApiError } from '~/utils/api-error';
 import { formatLocalShortDateTime, formatUtcShortDateTime, getPlatformMeta, getSlotStatusMeta } from '~/utils/calendar';
 import {
@@ -26,6 +28,7 @@ import {
   CONTENT_STATUS_OPTIONS,
   extractZodFieldErrors,
 } from '~/utils/editorial';
+import { METRIC_PLATFORM_OPTIONS } from '~/utils/goals';
 import { getShootSessionStatusMeta, getShotStatusMeta, getShotTypeMeta } from '~/utils/rushes';
 
 interface Props {
@@ -49,6 +52,8 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 const { fetchDetail, createItem, updateItem, deleteItem } = useEditorial();
+const { isPlatformEnabled, getPlatformColor, fetchSocialSettings, initialized: socialSettingsInitialized } =
+  useSocialSettings();
 const toast = useToast();
 
 type DetailLoadState = 'idle' | 'loading' | 'error' | 'ready';
@@ -68,6 +73,7 @@ const form = reactive<{
   format: ContentFormat;
   status: ContentStatus;
   priority: ContentPriority;
+  targetPlatforms: MetricPlatform[];
   hook: string;
   scriptNotes: string;
   rushLink: string;
@@ -78,6 +84,7 @@ const form = reactive<{
   format: 'SHORT',
   status: 'IDEA',
   priority: 'MEDIUM',
+  targetPlatforms: [],
   hook: '',
   scriptNotes: '',
   rushLink: '',
@@ -90,10 +97,30 @@ type EditorialFieldName =
   | 'format'
   | 'status'
   | 'priority'
+  | 'targetPlatforms'
   | 'hook'
   | 'scriptNotes'
   | 'rushLink'
   | 'assigneeId';
+
+const availableTargetPlatforms = computed(() =>
+  METRIC_PLATFORM_OPTIONS.filter(
+    (opt) => isPlatformEnabled(opt.value) || form.targetPlatforms.includes(opt.value),
+  ),
+);
+
+function isTargetPlatformSelected(platform: MetricPlatform): boolean {
+  return form.targetPlatforms.includes(platform);
+}
+
+function toggleTargetPlatform(platform: MetricPlatform): void {
+  clearFieldError('targetPlatforms');
+  if (isTargetPlatformSelected(platform)) {
+    form.targetPlatforms = form.targetPlatforms.filter((item) => item !== platform);
+    return;
+  }
+  form.targetPlatforms = [...form.targetPlatforms, platform];
+}
 
 const fieldErrors = reactive<Partial<Record<EditorialFieldName, string>>>({});
 
@@ -136,6 +163,7 @@ function resetFormForCreate(): void {
   form.format = 'SHORT';
   form.status = props.defaultStatus ?? 'IDEA';
   form.priority = 'MEDIUM';
+  form.targetPlatforms = [];
   form.hook = '';
   form.scriptNotes = '';
   form.rushLink = '';
@@ -148,6 +176,7 @@ function populateFormFromDetail(detail: ContentItemDetail): void {
   form.format = detail.format;
   form.status = detail.status;
   form.priority = detail.priority;
+  form.targetPlatforms = [...detail.targetPlatforms];
   form.hook = detail.hook ?? '';
   form.scriptNotes = detail.scriptNotes ?? '';
   form.rushLink = detail.rushLink ?? '';
@@ -192,6 +221,9 @@ watch(
       detailRequestToken += 1;
       return;
     }
+    if (!socialSettingsInitialized.value) {
+      void fetchSocialSettings().catch(() => {});
+    }
     if (props.itemId) {
       void loadDetail();
     } else {
@@ -208,6 +240,7 @@ function applyErrorMap(errors: Record<string, string>): void {
     'format',
     'status',
     'priority',
+    'targetPlatforms',
     'hook',
     'scriptNotes',
     'rushLink',
@@ -233,6 +266,7 @@ async function handleSubmit(): Promise<void> {
     format: form.format,
     status: form.status,
     priority: form.priority,
+    targetPlatforms: [...form.targetPlatforms],
     hook: form.hook,
     scriptNotes: form.scriptNotes,
     rushLink: form.rushLink,
@@ -469,6 +503,50 @@ async function handleConfirmDelete(): Promise<void> {
             {{ fieldErrors.priority }}
           </p>
         </div>
+      </div>
+
+      <div class="space-y-2">
+        <span class="block text-sm font-medium text-text-primary">
+          Réseaux cibles
+        </span>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Réseaux cibles de la vidéo">
+          <button
+            v-for="platform in availableTargetPlatforms"
+            :key="platform.value"
+            type="button"
+            role="checkbox"
+            :aria-checked="isTargetPlatformSelected(platform.value) ? 'true' : 'false'"
+            :disabled="isSaving || isDeleting"
+            :class="[
+              'inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg border text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50',
+              isTargetPlatformSelected(platform.value)
+                ? 'border-primary/50 bg-primary/10 text-text-primary'
+                : 'border-border bg-surface-elevated text-text-muted hover:text-text-primary',
+            ]"
+            @click="toggleTargetPlatform(platform.value)"
+          >
+            <span
+              :class="[
+                'inline-flex items-center justify-center w-4 h-4 rounded border transition-colors shrink-0',
+                isTargetPlatformSelected(platform.value)
+                  ? 'bg-primary border-primary text-white'
+                  : 'border-border bg-surface',
+              ]"
+              aria-hidden="true"
+            >
+              <Check v-if="isTargetPlatformSelected(platform.value)" class="w-3 h-3" />
+            </span>
+            <span
+              class="w-2 h-2 rounded-full shrink-0"
+              :style="{ backgroundColor: getPlatformColor(platform.value) }"
+              aria-hidden="true"
+            />
+            <span>{{ platform.label }}</span>
+          </button>
+        </div>
+        <p v-if="fieldErrors.targetPlatforms" role="alert" class="text-xs text-error">
+          {{ fieldErrors.targetPlatforms }}
+        </p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

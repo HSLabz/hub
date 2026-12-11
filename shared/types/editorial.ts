@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { UserSummary } from './auth';
+import { METRIC_PLATFORMS, type MetricPlatform } from './goals';
 
 export const CONTENT_PILLARS = [
   'ATHLETICS',
@@ -63,6 +64,7 @@ export interface ContentItem {
   format: ContentFormat;
   status: ContentStatus;
   priority: ContentPriority;
+  targetPlatforms: MetricPlatform[];
   hook: string | null;
   scriptNotes: string | null;
   rushLink: string | null;
@@ -143,6 +145,11 @@ export const createContentItemSchema = z.object({
   format: z.enum(CONTENT_FORMATS).default('SHORT'),
   status: z.enum(CONTENT_STATUSES).default('IDEA'),
   priority: z.enum(CONTENT_PRIORITIES).default('MEDIUM'),
+  targetPlatforms: z
+    .array(z.enum(METRIC_PLATFORMS))
+    .max(METRIC_PLATFORMS.length)
+    .transform((items) => Array.from(new Set(items)))
+    .default([]),
   hook: z.preprocess(
     emptyStringToNull,
     z.string().max(280, "L'accroche ne doit pas dépasser 280 caractères").nullable().optional(),
@@ -176,6 +183,11 @@ export const updateContentItemSchema = z
     format: z.enum(CONTENT_FORMATS).optional(),
     status: z.enum(CONTENT_STATUSES).optional(),
     priority: z.enum(CONTENT_PRIORITIES).optional(),
+    targetPlatforms: z
+      .array(z.enum(METRIC_PLATFORMS))
+      .max(METRIC_PLATFORMS.length)
+      .transform((items) => Array.from(new Set(items)))
+      .optional(),
     hook: z.preprocess(
       emptyStringToNull,
       z.string().max(280, "L'accroche ne doit pas dépasser 280 caractères").nullable().optional(),
