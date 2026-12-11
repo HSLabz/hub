@@ -33,6 +33,7 @@ const {
     status: statusFilter.value || undefined,
     limit: 50,
   }),
+  { lazy: true },
 );
 
 watch(statusFilter, () => {

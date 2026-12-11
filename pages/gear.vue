@@ -86,7 +86,7 @@ const {
     summary,
     users: usersList,
   };
-});
+}, { lazy: true });
 
 watch([debouncedSearch, statusFilter, categoryFilter, paidByUserIdFilter], () => {
   void refresh();

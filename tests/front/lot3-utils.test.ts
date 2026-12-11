@@ -28,6 +28,7 @@ import {
   dateInputToUtcIso,
   formatCompactNumber,
   formatIntegerWithSpaces,
+  parseStrictNonNegativeInt,
   formatSignedDelta,
   formatUtcShortDate,
   getGoalMetricTypeMeta,
@@ -483,6 +484,20 @@ describe('Front-End Lot 3 utils', () => {
       for (const source of GOAL_VALUE_SOURCES) {
         expect(getGoalValueSourceMeta(source).value).toBe(source);
       }
+    });
+
+    it('parseStrictNonNegativeInt accepte chaînes et nombres coercés par Vue v-model', () => {
+      expect(parseStrictNonNegativeInt('5000')).toBe(5000);
+      expect(parseStrictNonNegativeInt(5000)).toBe(5000);
+      expect(parseStrictNonNegativeInt(' 0 ')).toBe(0);
+      expect(parseStrictNonNegativeInt(0)).toBe(0);
+      expect(parseStrictNonNegativeInt('')).toBeNull();
+      expect(parseStrictNonNegativeInt('  ')).toBeNull();
+      expect(parseStrictNonNegativeInt(null)).toBeNull();
+      expect(parseStrictNonNegativeInt(undefined)).toBeNull();
+      expect(parseStrictNonNegativeInt(-1)).toBeNull();
+      expect(parseStrictNonNegativeInt(12.5)).toBeNull();
+      expect(parseStrictNonNegativeInt(Number.NaN)).toBeNull();
     });
   });
 });

@@ -80,14 +80,24 @@ export function createSocialNetworkSettingsRepository(
     },
 
     async listAll(): Promise<SocialNetworkSetting[]> {
-      await ensureSeededInternal();
       const { data, error } = await supabase
         .from('social_network_settings')
         .select('*')
         .order('sort_order', { ascending: true });
 
       throwIfPostgrestError(error);
-      return (data ?? []).map(toDto);
+      if ((data ?? []).length >= SOCIAL_NETWORK_DEFAULTS.length) {
+        return (data ?? []).map(toDto);
+      }
+
+      await ensureSeededInternal();
+      const { data: seededData, error: seededError } = await supabase
+        .from('social_network_settings')
+        .select('*')
+        .order('sort_order', { ascending: true });
+
+      throwIfPostgrestError(seededError);
+      return (seededData ?? []).map(toDto);
     },
 
     async listEnabledPlatforms(): Promise<MetricPlatform[]> {
@@ -96,7 +106,6 @@ export function createSocialNetworkSettingsRepository(
     },
 
     async findByPlatform(platform: MetricPlatform): Promise<SocialNetworkSetting | null> {
-      await ensureSeededInternal();
       const { data, error } = await supabase
         .from('social_network_settings')
         .select('*')
@@ -104,15 +113,25 @@ export function createSocialNetworkSettingsRepository(
         .maybeSingle();
 
       throwIfPostgrestError(error);
-      return data ? toDto(data) : null;
+      if (data) {
+        return toDto(data);
+      }
+
+      await ensureSeededInternal();
+      const { data: seededData, error: seededError } = await supabase
+        .from('social_network_settings')
+        .select('*')
+        .eq('platform', platform)
+        .maybeSingle();
+
+      throwIfPostgrestError(seededError);
+      return seededData ? toDto(seededData) : null;
     },
 
     async updateByPlatform(
       platform: MetricPlatform,
       patch: SocialNetworkSettingUpdatePatch,
     ): Promise<SocialNetworkSetting | null> {
-      await ensureSeededInternal();
-
       const updatePayload: SocialNetworkSettingUpdateRow = {
         updated_at: patch.updatedAt,
       };
@@ -127,7 +146,20 @@ export function createSocialNetworkSettingsRepository(
         .maybeSingle();
 
       throwIfPostgrestError(error);
-      return updated ? toDto(updated) : null;
+      if (updated) {
+        return toDto(updated);
+      }
+
+      await ensureSeededInternal();
+      const { data: retryUpdated, error: retryError } = await supabase
+        .from('social_network_settings')
+        .update(updatePayload)
+        .eq('platform', platform)
+        .select('*')
+        .maybeSingle();
+
+      throwIfPostgrestError(retryError);
+      return retryUpdated ? toDto(retryUpdated) : null;
     },
   };
 }

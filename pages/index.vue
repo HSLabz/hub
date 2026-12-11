@@ -28,7 +28,7 @@ const {
   status: asyncStatus,
   error: asyncError,
   refresh,
-} = await useAsyncData('cockpit-summary', () => cockpitApi.fetchCockpit());
+} = await useAsyncData('cockpit-summary', () => cockpitApi.fetchCockpit(), { lazy: true });
 
 watch(
   () => cockpitData.value?.socialNetworks,

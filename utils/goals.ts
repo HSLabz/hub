@@ -696,3 +696,20 @@ export function buildGrowthChartModel(
     hasData: true,
   };
 }
+
+/**
+ * Parses a strict non-negative integer from either a string or a Vue-coerced `number` input value.
+ */
+export function parseStrictNonNegativeInt(
+  raw: string | number | null | undefined,
+): number | null {
+  if (typeof raw === 'number') {
+    return Number.isSafeInteger(raw) && raw >= 0 ? raw : null;
+  }
+  const trimmed = String(raw ?? '').trim();
+  if (!/^\d+$/.test(trimmed)) {
+    return null;
+  }
+  const parsed = Number.parseInt(trimmed, 10);
+  return Number.isSafeInteger(parsed) ? parsed : null;
+}

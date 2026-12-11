@@ -74,6 +74,7 @@ const {
   },
   {
     watch: [sessionId],
+    lazy: true,
   },
 );
 

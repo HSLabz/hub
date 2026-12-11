@@ -66,7 +66,7 @@ const {
     overview,
     snapshots: snapshotsRes.data,
   };
-});
+}, { lazy: true });
 
 watch([goalStatusFilter, goalPlatformFilter, snapshotPlatformFilter], () => {
   void refresh();

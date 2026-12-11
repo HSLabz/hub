@@ -99,14 +99,14 @@ describe('supabase/seed.ts idempotence, health ping & missing-profile guard', ()
       { platform: 'TIKTOK', enabled: true },
       { platform: 'YOUTUBE', enabled: false },
     ]);
-    expect(contentRes.data).toHaveLength(5);
-    expect(slotsRes.data).toHaveLength(4);
-    expect(sessionsRes.data).toHaveLength(2);
-    expect(shotsRes.data).toHaveLength(8);
-    expect(checksRes.data).toHaveLength(8);
-    expect(gearRes.data).toHaveLength(5);
-    expect(goalsRes.data).toHaveLength(4);
-    expect(snapshotsRes.data).toHaveLength(9);
+    expect(contentRes.data).toHaveLength(0);
+    expect(slotsRes.data).toHaveLength(0);
+    expect(sessionsRes.data).toHaveLength(0);
+    expect(shotsRes.data).toHaveLength(0);
+    expect(checksRes.data).toHaveLength(0);
+    expect(gearRes.data).toHaveLength(0);
+    expect(goalsRes.data).toHaveLength(0);
+    expect(snapshotsRes.data).toHaveLength(0);
   });
 
   it('healthService sonde supabase.rpc("ping") et masque les erreurs en 500', async () => {

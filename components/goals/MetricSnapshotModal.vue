@@ -11,7 +11,7 @@ import {
   isoToDatetimeLocalInput,
 } from '~/utils/calendar';
 import { extractZodFieldErrors } from '~/utils/editorial';
-import { METRIC_PLATFORM_OPTIONS } from '~/utils/goals';
+import { METRIC_PLATFORM_OPTIONS, parseStrictNonNegativeInt } from '~/utils/goals';
 
 interface Props {
   defaultPlatform?: MetricPlatform;
@@ -52,8 +52,8 @@ const fieldErrors = reactive<Partial<Record<SnapshotFieldName, string>>>({});
 const form = reactive<{
   platform: MetricPlatform;
   recordedAtLocal: string;
-  followersCount: string;
-  monthlyViews: string;
+  followersCount: string | number;
+  monthlyViews: string | number;
   notes: string;
 }>({
   platform: 'INSTAGRAM',
@@ -98,15 +98,6 @@ watch(
   { immediate: true },
 );
 
-function parseStrictNonNegativeInt(raw: string): number | null {
-  const trimmed = raw.trim();
-  if (!/^\d+$/.test(trimmed)) {
-    return null;
-  }
-  const parsed = Number.parseInt(trimmed, 10);
-  return Number.isSafeInteger(parsed) ? parsed : null;
-}
-
 function applyErrorMap(errors: Record<string, string>): void {
   const validKeys: SnapshotFieldName[] = [
     'platform',
@@ -137,7 +128,7 @@ async function handleSubmit(): Promise<void> {
   }
 
   const followersNum = parseStrictNonNegativeInt(form.followersCount);
-  const viewsTrimmed = form.monthlyViews.trim();
+  const viewsTrimmed = String(form.monthlyViews ?? '').trim();
   const viewsNum =
     viewsTrimmed === '' ? null : parseStrictNonNegativeInt(viewsTrimmed);
 

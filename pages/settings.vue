@@ -46,7 +46,11 @@ const {
   status: asyncStatus,
   error: asyncError,
   refresh,
-} = await useAsyncData('social-network-settings', () => socialSettings.fetchSocialSettings(true));
+} = await useAsyncData(
+  'social-network-settings',
+  () => socialSettings.fetchSocialSettings(true),
+  { lazy: true },
+);
 
 const draftsInitialized = ref<boolean>(false);
 

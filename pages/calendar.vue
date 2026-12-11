@@ -88,8 +88,8 @@ const [
       socialSettings.fetchSocialSettings(),
     ]);
     return slotsRes;
-  }),
-  useAsyncData('calendar-content-options', () => calendar.fetchContentOptions()),
+  }, { lazy: true }),
+  useAsyncData('calendar-content-options', () => calendar.fetchContentOptions(), { lazy: true }),
 ]);
 
 onMounted(() => {

@@ -88,7 +88,7 @@ const {
     total: listRes.meta.total,
     users: usersList,
   };
-});
+}, { lazy: true });
 
 watch([debouncedSearch, pillar, format, assigneeId, statusFilter], () => {
   void refresh();

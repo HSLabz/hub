@@ -17,6 +17,7 @@ import {
   GOAL_PLATFORM_OPTIONS,
   GOAL_STATUS_OPTIONS,
   isoToDateInput,
+  parseStrictNonNegativeInt,
 } from '~/utils/goals';
 
 interface Props {
@@ -61,8 +62,8 @@ const form = reactive<{
   title: string;
   platform: GoalPlatform;
   metricType: GoalMetricType;
-  targetValue: string;
-  currentValue: string;
+  targetValue: string | number;
+  currentValue: string | number;
   deadlineDate: string;
   completedAtDate: string;
   status: GoalStatus;
@@ -173,15 +174,6 @@ watch(
   { immediate: true },
 );
 
-function parseStrictNonNegativeInt(raw: string): number | null {
-  const trimmed = raw.trim();
-  if (!/^\d+$/.test(trimmed)) {
-    return null;
-  }
-  const parsed = Number.parseInt(trimmed, 10);
-  return Number.isSafeInteger(parsed) ? parsed : null;
-}
-
 function applyErrorMap(errors: Record<string, string>): void {
   const validKeys: GoalFieldName[] = [
     'title',
@@ -219,8 +211,9 @@ async function handleSubmit(): Promise<void> {
   clearErrors();
 
   const targetNum = parseStrictNonNegativeInt(form.targetValue);
+  const currentTrimmed = String(form.currentValue ?? '').trim();
   const currentNum =
-    form.currentValue.trim() === '' ? 0 : parseStrictNonNegativeInt(form.currentValue);
+    currentTrimmed === '' ? 0 : parseStrictNonNegativeInt(currentTrimmed);
 
   let deadlineIso: string | null = null;
   if (form.deadlineDate.trim()) {

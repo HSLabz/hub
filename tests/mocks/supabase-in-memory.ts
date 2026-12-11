@@ -2134,6 +2134,49 @@ export class InMemorySupabaseStore {
           };
         },
 
+        getClaims: async (): Promise<{
+          data: { claims: { sub: string; email: string } } | null;
+          error: AuthErrorShape | null;
+        }> => {
+          const token = access.getCookieToken();
+          if (!token || !token.trim()) {
+            return {
+              data: null,
+              error: { message: 'Auth session missing!', status: 400 },
+            };
+          }
+
+          const session = this.authSessions.get(token);
+          if (!session || session.expiresAtMs <= Date.now()) {
+            if (session) {
+              this.authSessions.delete(token);
+            }
+            return {
+              data: null,
+              error: { message: 'Invalid Refresh Token', status: 401 },
+            };
+          }
+
+          const user = this.authUsers.get(session.userId);
+          if (!user) {
+            return {
+              data: null,
+              error: { message: 'User not found', status: 404 },
+            };
+          }
+
+          access.setCurrentUserId(user.id);
+          return {
+            data: {
+              claims: {
+                sub: user.id,
+                email: user.email,
+              },
+            },
+            error: null,
+          };
+        },
+
         signOut: async (): Promise<{ error: AuthErrorShape | null }> => {
           const token = access.getCookieToken();
           if (token) {
